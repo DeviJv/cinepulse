@@ -7,7 +7,7 @@ import Config
 # Run `mix help test` for more information.
 config :cinepulse, Cinepulse.Repo,
   username: "postgres",
-  password: "postgres",
+  password: "R3ddr4g0n",
   hostname: "localhost",
   database: "cinepulse_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
