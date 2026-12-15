@@ -15,6 +15,10 @@ defmodule Cinepulse.DataCase do
   """
 
   use ExUnit.CaseTemplate
+  alias Cinepulse.DataCase
+  alias Cinepulse.Repo
+
+  alias Ecto.Adapters.SQL.Sandbox
 
   using do
     quote do
@@ -28,7 +32,7 @@ defmodule Cinepulse.DataCase do
   end
 
   setup tags do
-    Cinepulse.DataCase.setup_sandbox(tags)
+    DataCase.setup_sandbox(tags)
     :ok
   end
 
@@ -36,8 +40,8 @@ defmodule Cinepulse.DataCase do
   Sets up the sandbox based on the test tags.
   """
   def setup_sandbox(tags) do
-    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(Cinepulse.Repo, shared: not tags[:async])
-    on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
+    pid = Sandbox.start_owner!(Repo, shared: not tags[:async])
+    on_exit(fn -> Sandbox.stop_owner(pid) end)
   end
 
   @doc """
