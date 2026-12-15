@@ -48,14 +48,19 @@ defmodule Cinepulse.Movies.Genre do
       {slug, name} when slug in [nil, ""] and is_binary(name) ->
         generated =
           name
-          |> String.downcase()
-          |> String.replace(~r/[^a-z0-9]+/u, "-")
-          |> String.trim("-")
+          |> slugify()
 
         put_change(changeset, :slug, generated)
 
       _ ->
         changeset
     end
+  end
+
+  def slugify(name) when is_binary(name) do
+    name
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9]+/u, "-")
+    |> String.trim("-")
   end
 end

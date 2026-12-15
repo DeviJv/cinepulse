@@ -120,5 +120,25 @@ defmodule CinepulseWeb.Admin.GenreLiveTest do
       assert html =~ "Genre updated successfully"
       assert html =~ "some updated name"
     end
+
+    test "auto-generate slug on new unless manually edited", %{conn: conn} do
+      {:ok, form_live, _html} = live(conn, ~p"/admin/genres/new")
+
+      form_live
+      |> form("#genre-form", genre: %{name: "Sci-Fi!", slug: ""})
+      |> render_change(%{"_target" => ["genre", "name"]})
+
+      assert has_element?(form_live, ~s(input[name="genre[slug]"][value="sci-fi"]))
+
+      form_live
+      |> form("#genre-form", genre: %{name: "Sci-Fi!", slug: "custom-slug"})
+      |> render_change(%{"_target" => ["genre", "slug"]})
+
+      form_live
+      |> form("#genre-form", genre: %{name: "Comedy", slug: "custom-slug"})
+      |> render_change(%{"_target" => ["genre", "name"]})
+
+      assert has_element?(form_live, ~s(input[name="genre[slug]"][value="custom-slug"]))
+    end
   end
 end

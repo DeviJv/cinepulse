@@ -42,6 +42,7 @@ defmodule CinepulseWeb.Admin.GenreLive.Form do
     socket
     |> assign(:page_title, "Edit Genre")
     |> assign(:genre, genre)
+    |> assign(:slug_edited?, true)
     |> assign(:form, to_form(Movies.change_genre(genre)))
   end
 
@@ -51,13 +52,20 @@ defmodule CinepulseWeb.Admin.GenreLive.Form do
     socket
     |> assign(:page_title, "New Genre")
     |> assign(:genre, genre)
+    |> assign(:slug_edited?, false)
     |> assign(:form, to_form(Movies.change_genre(genre)))
   end
 
   @impl true
-  def handle_event("validate", %{"genre" => genre_params}, socket) do
+  def handle_event("validate", %{"genre" => genre_params} = params, socket) do
+    slug_edited? = slug_edited?(params, genre_params, socket.assigns.slug_edited?)
+    genre_params = maybe_autofil_slug(genre_params, socket.assigns.live_action, slug_edited?)
     changeset = Movies.change_genre(socket.assigns.genre, genre_params)
-    {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
+
+    {:noreply,
+     socket
+     |> assign(:slug_edited?, slug_edited?)
+     |> assign(form: to_form(changeset, action: :validate))}
   end
 
   def handle_event("save", %{"genre" => genre_params}, socket) do
@@ -92,4 +100,15 @@ defmodule CinepulseWeb.Admin.GenreLive.Form do
 
   defp return_path("index", _genre), do: ~p"/admin/genres"
   defp return_path("show", genre), do: ~p"/admin/genres/#{genre}"
+
+  defp slug_edited?(%{"_target" => ["genre", "slug"]}, %{"slug" => slug}, _current),
+    do: slug != ""
+
+  defp slug_edited?(_params, _genre_params, current), do: current
+
+  defp maybe_autofil_slug(genre_params, :new, false) do
+    Map.put(genre_params, "slug", Genre.slugify(genre_params["name"] || ""))
+  end
+
+  defp maybe_autofil_slug(genre_params, _live_action, _slug_edited?), do: genre_params
 end
