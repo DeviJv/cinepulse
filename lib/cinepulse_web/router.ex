@@ -54,6 +54,13 @@ defmodule CinepulseWeb.Router do
       on_mount: [{CinepulseWeb.UserAuth, :require_authenticated}] do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
+
+      scope "/admin", Admin do
+        live "/genres", GenreLive.Index, :index
+        live "/genres/new", GenreLive.Form, :new
+        live "/genres/:id", GenreLive.Show, :show
+        live "/genres/:id/edit", GenreLive.Form, :edit
+      end
     end
 
     post "/users/update-password", UserSessionController, :update_password
