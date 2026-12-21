@@ -9,18 +9,18 @@ defmodule CinepulseWeb.Admin.MovieLiveTest do
   @create_attrs %{
     title: "some title",
     cover: "some cover",
-    slug: "some slug",
+    slug: "some-slug",
     synopsis: "some synopsis",
-    release_year: 42,
+    release_year: 2024,
     duration_minutes: 42,
     poster_url: "some poster_url"
   }
   @update_attrs %{
     title: "some updated title",
     cover: "some updated cover",
-    slug: "some updated slug",
+    slug: "some-updated-slug",
     synopsis: "some updated synopsis",
-    release_year: 43,
+    release_year: 2025,
     duration_minutes: 43,
     poster_url: "some updated poster_url"
   }
@@ -107,6 +107,27 @@ defmodule CinepulseWeb.Admin.MovieLiveTest do
       assert index_live |> element("#movies-#{movie.id} a", "Delete") |> render_click()
       refute has_element?(index_live, "#movies-#{movie.id}")
     end
+
+    test "saves new movie with multiple genres and collapses extra badges", %{conn: conn} do
+      genres =
+        for i <- 1..4 do
+          genre_fixture(%{name: "Genre #{i}", slug: "genre-#{i}"})
+        end
+
+      {:ok, form_live, _html} = live(conn, ~p"/admin/movies/new")
+
+      assert {:ok, index_live, _html} =
+               form_live
+               |> form("#movie-form",
+                 movie: Map.put(@create_attrs, :genre_ids, Enum.map(genres, & &1.id))
+               )
+               |> render_submit()
+               |> follow_redirect(conn, ~p"/admin/movies")
+
+      html = render(index_live)
+      assert html =~ "Movie created successfully"
+      assert html =~ "+1"
+    end
   end
 
   describe "Show" do
@@ -143,6 +164,32 @@ defmodule CinepulseWeb.Admin.MovieLiveTest do
       html = render(show_live)
       assert html =~ "Movie updated successfully"
       assert html =~ "some updated title"
+    end
+
+    test "updates movie genres and displays all badges on show", %{conn: conn, movie: movie} do
+      genres =
+        for i <- 1..4 do
+          genre_fixture(%{name: "ShowGenre #{i}", slug: "show-genre-#{i}"})
+        end
+
+      {:ok, form_live, _html} = live(conn, ~p"/admin/movies/#{movie}/edit?return_to=show")
+
+      assert {:ok, show_live, _html} =
+               form_live
+               |> form("#movie-form",
+                 movie: Map.put(@update_attrs, :genre_ids, Enum.map(genres, & &1.id))
+               )
+               |> render_submit()
+               |> follow_redirect(conn, ~p"/admin/movies/#{movie}")
+
+      html = render(show_live)
+      assert html =~ "Movie updated successfully"
+
+      for genre <- genres do
+        assert html =~ genre.name
+      end
+
+      refute html =~ "+1"
     end
   end
 end

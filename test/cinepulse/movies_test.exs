@@ -111,9 +111,9 @@ defmodule Cinepulse.MoviesTest do
       valid_attrs = %{
         title: "some title",
         cover: "some cover",
-        slug: "some slug",
+        slug: "some-slug",
         synopsis: "some synopsis",
-        release_year: 42,
+        release_year: 2024,
         duration_minutes: 42,
         poster_url: "some poster_url"
       }
@@ -121,9 +121,9 @@ defmodule Cinepulse.MoviesTest do
       assert {:ok, %Movie{} = movie} = Movies.create_movie(valid_attrs)
       assert movie.title == "some title"
       assert movie.cover == "some cover"
-      assert movie.slug == "some slug"
+      assert movie.slug == "some-slug"
       assert movie.synopsis == "some synopsis"
-      assert movie.release_year == 42
+      assert movie.release_year == 2024
       assert movie.duration_minutes == 42
       assert movie.poster_url == "some poster_url"
     end
@@ -138,9 +138,9 @@ defmodule Cinepulse.MoviesTest do
       update_attrs = %{
         title: "some updated title",
         cover: "some updated cover",
-        slug: "some updated slug",
+        slug: "some-updated-slug",
         synopsis: "some updated synopsis",
-        release_year: 43,
+        release_year: 2025,
         duration_minutes: 43,
         poster_url: "some updated poster_url"
       }
@@ -148,9 +148,9 @@ defmodule Cinepulse.MoviesTest do
       assert {:ok, %Movie{} = movie} = Movies.update_movie(movie, update_attrs)
       assert movie.title == "some updated title"
       assert movie.cover == "some updated cover"
-      assert movie.slug == "some updated slug"
+      assert movie.slug == "some-updated-slug"
       assert movie.synopsis == "some updated synopsis"
-      assert movie.release_year == 43
+      assert movie.release_year == 2025
       assert movie.duration_minutes == 43
       assert movie.poster_url == "some updated poster_url"
     end
@@ -170,6 +170,48 @@ defmodule Cinepulse.MoviesTest do
     test "change_movie/1 returns a movie changeset" do
       movie = movie_fixture()
       assert %Ecto.Changeset{} = Movies.change_movie(movie)
+    end
+
+    test "create_movie/1 with genre_ids associates genres" do
+      genres = for _ <- 1..3, do: genre_fixture()
+
+      valid_attrs = %{
+        title: "some title",
+        cover: "some cover",
+        slug: "some-movie-with-genres",
+        synopsis: "some synopsis",
+        release_year: 2024,
+        duration_minutes: 120,
+        poster_url: "some poster_url",
+        genre_ids: Enum.map(genres, & &1.id)
+      }
+
+      assert {:ok, %Movie{} = movie} = Movies.create_movie(valid_attrs)
+
+      assert Enum.sort_by(Movies.get_movie!(movie.id).genres, & &1.id) ==
+               Enum.sort_by(genres, & &1.id)
+    end
+
+    test "update_movie/2 with genre_ids replaces and clears genres" do
+      genres = for _ <- 1..3, do: genre_fixture()
+      movie = movie_fixture()
+
+      assert {:ok, %Movie{} = movie} =
+               Movies.update_movie(movie, %{genre_ids: Enum.map(genres, & &1.id)})
+
+      assert Enum.sort_by(Movies.get_movie!(movie.id).genres, & &1.id) ==
+               Enum.sort_by(genres, & &1.id)
+
+      subset = Enum.take(genres, 2)
+
+      assert {:ok, %Movie{} = movie} =
+               Movies.update_movie(movie, %{genre_ids: Enum.map(subset, & &1.id)})
+
+      assert Enum.sort_by(Movies.get_movie!(movie.id).genres, & &1.id) ==
+               Enum.sort_by(subset, & &1.id)
+
+      assert {:ok, %Movie{}} = Movies.update_movie(movie, %{genre_ids: []})
+      assert Movies.get_movie!(movie.id).genres == []
     end
   end
 end
