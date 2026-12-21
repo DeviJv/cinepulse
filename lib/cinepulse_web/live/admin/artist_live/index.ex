@@ -61,7 +61,7 @@ defmodule CinepulseWeb.Admin.ArtistLive.Index do
     {:noreply, stream_delete(socket, :artists, artist)}
   end
 
-  defp list_artists() do
+  defp list_artists do
     Movies.list_artists()
   end
 end

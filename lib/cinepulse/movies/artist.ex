@@ -38,24 +38,28 @@ defmodule Cinepulse.Movies.Artist do
           []
 
         trimmed_value ->
-          case URI.new(trimmed_value) do
-            {:ok, %URI{scheme: scheme, host: host}}
-            when scheme in ["http", "https"] and is_binary(host) and host != "" ->
-              # Opsional: pastikan host punya titik (misal: "example.com", bukan "localhost")
-              if String.contains?(host, ".") do
-                []
-              else
-                [{field, "domain URL not valid"}]
-              end
-
-            {:ok, %URI{scheme: scheme}} when scheme not in ["http", "https"] ->
-              [{field, "URL should start with http:// or https://"}]
-
-            _ ->
-              [{field, "format URL not valid"}]
-          end
+          validate_url_fix(trimmed_value, field)
       end
     end)
+  end
+
+  defp validate_url_fix(trimmed_value, field) do
+    case URI.new(trimmed_value) do
+      {:ok, %URI{scheme: scheme, host: host}}
+      when scheme in ["http", "https"] and is_binary(host) and host != "" ->
+        # Opsional: pastikan host punya titik (misal: "example.com", bukan "localhost")
+        if String.contains?(host, ".") do
+          []
+        else
+          [{field, "domain URL not valid"}]
+        end
+
+      {:ok, %URI{scheme: scheme}} when scheme not in ["http", "https"] ->
+        [{field, "URL should start with http:// or https://"}]
+
+      _ ->
+        [{field, "format URL not valid"}]
+    end
   end
 
   defp validate_birth_date(changeset, field) do
