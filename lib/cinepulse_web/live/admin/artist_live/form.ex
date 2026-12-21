@@ -18,7 +18,13 @@ defmodule CinepulseWeb.Admin.ArtistLive.Form do
         <.input field={@form[:slug]} type="text" label="Slug" />
         <.input field={@form[:bio]} type="textarea" label="Bio" />
         <.input field={@form[:avatar_url]} type="text" label="Avatar url" />
-        <.input field={@form[:birth_date]} type="date" label="Birth date" />
+        <.input
+          field={@form[:birth_date]}
+          type="date"
+          label="Birth date"
+          min="1850-01-01"
+          max={Date.utc_today()}
+        />
         <footer>
           <.button phx-disable-with="Saving..." variant="primary">Save Artist</.button>
           <.button navigate={return_path(@return_to, @artist)}>Cancel</.button>
