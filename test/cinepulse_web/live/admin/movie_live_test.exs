@@ -1,0 +1,148 @@
+defmodule CinepulseWeb.Admin.MovieLiveTest do
+  use CinepulseWeb.ConnCase
+
+  import Phoenix.LiveViewTest
+  import Cinepulse.MoviesFixtures
+
+  setup :register_and_log_in_user
+
+  @create_attrs %{
+    title: "some title",
+    cover: "some cover",
+    slug: "some slug",
+    synopsis: "some synopsis",
+    release_year: 42,
+    duration_minutes: 42,
+    poster_url: "some poster_url"
+  }
+  @update_attrs %{
+    title: "some updated title",
+    cover: "some updated cover",
+    slug: "some updated slug",
+    synopsis: "some updated synopsis",
+    release_year: 43,
+    duration_minutes: 43,
+    poster_url: "some updated poster_url"
+  }
+  @invalid_attrs %{
+    title: nil,
+    cover: nil,
+    slug: nil,
+    synopsis: nil,
+    release_year: nil,
+    duration_minutes: nil,
+    poster_url: nil
+  }
+  defp create_movie(_) do
+    movie = movie_fixture()
+
+    %{movie: movie}
+  end
+
+  describe "Index" do
+    setup [:create_movie]
+
+    test "lists all movies", %{conn: conn, movie: movie} do
+      {:ok, _index_live, html} = live(conn, ~p"/admin/movies")
+
+      assert html =~ "Listing Movies"
+      assert html =~ movie.title
+    end
+
+    test "saves new movie", %{conn: conn} do
+      {:ok, index_live, _html} = live(conn, ~p"/admin/movies")
+
+      assert {:ok, form_live, _} =
+               index_live
+               |> element("a", "New Movie")
+               |> render_click()
+               |> follow_redirect(conn, ~p"/admin/movies/new")
+
+      assert render(form_live) =~ "New Movie"
+
+      assert form_live
+             |> form("#movie-form", movie: @invalid_attrs)
+             |> render_change() =~ "can&#39;t be blank"
+
+      assert {:ok, index_live, _html} =
+               form_live
+               |> form("#movie-form", movie: @create_attrs)
+               |> render_submit()
+               |> follow_redirect(conn, ~p"/admin/movies")
+
+      html = render(index_live)
+      assert html =~ "Movie created successfully"
+      assert html =~ "some title"
+    end
+
+    test "updates movie in listing", %{conn: conn, movie: movie} do
+      {:ok, index_live, _html} = live(conn, ~p"/admin/movies")
+
+      assert {:ok, form_live, _html} =
+               index_live
+               |> element("#movies-#{movie.id} a", "Edit")
+               |> render_click()
+               |> follow_redirect(conn, ~p"/admin/movies/#{movie}/edit")
+
+      assert render(form_live) =~ "Edit Movie"
+
+      assert form_live
+             |> form("#movie-form", movie: @invalid_attrs)
+             |> render_change() =~ "can&#39;t be blank"
+
+      assert {:ok, index_live, _html} =
+               form_live
+               |> form("#movie-form", movie: @update_attrs)
+               |> render_submit()
+               |> follow_redirect(conn, ~p"/admin/movies")
+
+      html = render(index_live)
+      assert html =~ "Movie updated successfully"
+      assert html =~ "some updated title"
+    end
+
+    test "deletes movie in listing", %{conn: conn, movie: movie} do
+      {:ok, index_live, _html} = live(conn, ~p"/admin/movies")
+
+      assert index_live |> element("#movies-#{movie.id} a", "Delete") |> render_click()
+      refute has_element?(index_live, "#movies-#{movie.id}")
+    end
+  end
+
+  describe "Show" do
+    setup [:create_movie]
+
+    test "displays movie", %{conn: conn, movie: movie} do
+      {:ok, _show_live, html} = live(conn, ~p"/admin/movies/#{movie}")
+
+      assert html =~ "Show Movie"
+      assert html =~ movie.title
+    end
+
+    test "updates movie and returns to show", %{conn: conn, movie: movie} do
+      {:ok, show_live, _html} = live(conn, ~p"/admin/movies/#{movie}")
+
+      assert {:ok, form_live, _} =
+               show_live
+               |> element("a", "Edit")
+               |> render_click()
+               |> follow_redirect(conn, ~p"/admin/movies/#{movie}/edit?return_to=show")
+
+      assert render(form_live) =~ "Edit Movie"
+
+      assert form_live
+             |> form("#movie-form", movie: @invalid_attrs)
+             |> render_change() =~ "can&#39;t be blank"
+
+      assert {:ok, show_live, _html} =
+               form_live
+               |> form("#movie-form", movie: @update_attrs)
+               |> render_submit()
+               |> follow_redirect(conn, ~p"/admin/movies/#{movie}")
+
+      html = render(show_live)
+      assert html =~ "Movie updated successfully"
+      assert html =~ "some updated title"
+    end
+  end
+end
