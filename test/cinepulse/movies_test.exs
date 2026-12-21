@@ -233,7 +233,13 @@ defmodule Cinepulse.MoviesTest do
     end
 
     test "create_artist/1 with valid data creates a artist" do
-      valid_attrs = %{name: "some name", slug: "some slug", bio: "some bio", avatar_url: "some avatar_url", birth_date: ~D[2026-12-20]}
+      valid_attrs = %{
+        name: "some name",
+        slug: "some slug",
+        bio: "some bio",
+        avatar_url: "some avatar_url",
+        birth_date: ~D[2026-12-20]
+      }
 
       assert {:ok, %Artist{} = artist} = Movies.create_artist(valid_attrs)
       assert artist.name == "some name"
@@ -249,7 +255,14 @@ defmodule Cinepulse.MoviesTest do
 
     test "update_artist/2 with valid data updates the artist" do
       artist = artist_fixture()
-      update_attrs = %{name: "some updated name", slug: "some updated slug", bio: "some updated bio", avatar_url: "some updated avatar_url", birth_date: ~D[2026-12-21]}
+
+      update_attrs = %{
+        name: "some updated name",
+        slug: "some updated slug",
+        bio: "some updated bio",
+        avatar_url: "some updated avatar_url",
+        birth_date: ~D[2026-12-21]
+      }
 
       assert {:ok, %Artist{} = artist} = Movies.update_artist(artist, update_attrs)
       assert artist.name == "some updated name"
