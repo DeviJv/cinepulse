@@ -28,4 +28,29 @@ defmodule Cinepulse.MoviesFixtures do
 
     genre
   end
+
+  @doc """
+  Generate a unique movie slug.
+  """
+  def unique_movie_slug, do: "some-slug-#{System.unique_integer([:positive])}"
+
+  @doc """
+  Generate a movie.
+  """
+  def movie_fixture(attrs \\ %{}) do
+    {:ok, movie} =
+      attrs
+      |> Enum.into(%{
+        cover: "some cover",
+        duration_minutes: 42,
+        poster_url: "some poster_url",
+        release_year: 2024,
+        slug: unique_movie_slug(),
+        synopsis: "some synopsis",
+        title: "some title"
+      })
+      |> Cinepulse.Movies.create_movie()
+
+    Cinepulse.Repo.preload(movie, :genres)
+  end
 end
