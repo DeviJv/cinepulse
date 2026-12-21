@@ -4,19 +4,23 @@ defmodule CinepulseWeb.Admin.ArtistLiveTest do
   import Phoenix.LiveViewTest
   import Cinepulse.MoviesFixtures
 
+  setup :register_and_log_in_user
+
   @create_attrs %{
     name: "some name",
-    slug: "some slug",
+    slug: "some-slug",
     bio: "some bio",
-    avatar_url: "some avatar_url",
-    birth_date: "2026-12-20"
+    avatar_url:
+      "https://c4.wallpaperflare.com/wallpaper/482/418/496/portrait-art-robert-downey-jr-wallpaper-preview.jpg",
+    birth_date: "2001-12-20"
   }
   @update_attrs %{
     name: "some updated name",
-    slug: "some updated slug",
+    slug: "some-updated-slug",
     bio: "some updated bio",
-    avatar_url: "some updated avatar_url",
-    birth_date: "2026-12-21"
+    avatar_url:
+      "https://c4.wallpaperflare.com/wallpaper/482/418/496/portrait-art-robert-downey-jr-wallpaper-preview.jpg",
+    birth_date: "2001-09-11"
   }
   @invalid_attrs %{name: nil, slug: nil, bio: nil, avatar_url: nil, birth_date: nil}
   defp create_artist(_) do

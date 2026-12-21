@@ -51,6 +51,7 @@ defmodule CinepulseWeb.Admin.ArtistLive.Form do
     socket
     |> assign(:page_title, "Edit Artist")
     |> assign(:artist, artist)
+    |> assign(:slug_edited?, true)
     |> assign(:form, to_form(Movies.change_artist(artist)))
   end
 
@@ -60,13 +61,20 @@ defmodule CinepulseWeb.Admin.ArtistLive.Form do
     socket
     |> assign(:page_title, "New Artist")
     |> assign(:artist, artist)
+    |> assign(:slug_edited?, false)
     |> assign(:form, to_form(Movies.change_artist(artist)))
   end
 
   @impl true
-  def handle_event("validate", %{"artist" => artist_params}, socket) do
+  def handle_event("validate", %{"artist" => artist_params} = params, socket) do
+    slug_edited? = slug_edited?(params, artist_params, socket.assigns.slug_edited?)
+    artist_params = maybe_autofil_slug(artist_params, socket.assigns.live_action, slug_edited?)
     changeset = Movies.change_artist(socket.assigns.artist, artist_params)
-    {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
+
+    {:noreply,
+     socket
+     |> assign(:slug_edited?, slug_edited?)
+     |> assign(form: to_form(changeset, action: :validate))}
   end
 
   def handle_event("save", %{"artist" => artist_params}, socket) do
@@ -101,4 +109,15 @@ defmodule CinepulseWeb.Admin.ArtistLive.Form do
 
   defp return_path("index", _artist), do: ~p"/admin/artists"
   defp return_path("show", artist), do: ~p"/admin/artists/#{artist}"
+
+  defp slug_edited?(%{"_target" => ["artist", "slug"]}, %{"slug" => slug}, _current),
+    do: slug != ""
+
+  defp slug_edited?(_params, _artist_params, current), do: current
+
+  defp maybe_autofil_slug(artist_params, :new, false) do
+    Map.put(artist_params, "slug", Artist.slugify(artist_params["name"] || ""))
+  end
+
+  defp maybe_autofil_slug(artist_params, _live_action, _slug_edited?), do: artist_params
 end
