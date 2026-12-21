@@ -101,4 +101,131 @@ defmodule Cinepulse.Movies do
   def change_genre(%Genre{} = genre, attrs \\ %{}) do
     Genre.changeset(genre, attrs)
   end
+
+  alias Cinepulse.Movies.Movie
+
+  @doc """
+  Returns the list of movies.
+
+  ## Examples
+
+      iex> list_movies()
+      [%Movie{}, ...]
+
+  """
+  def list_movies do
+    Movie
+    |> Repo.all()
+    |> Repo.preload(:genres)
+  end
+
+  @doc """
+  Gets a single movie.
+
+  Raises `Ecto.NoResultsError` if the Movie does not exist.
+
+  ## Examples
+
+      iex> get_movie!(123)
+      %Movie{}
+
+      iex> get_movie!(456)
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_movie!(id), do: Repo.get!(Movie, id) |> Repo.preload(:genres)
+
+  @doc """
+  Creates a movie.
+
+  ## Examples
+
+      iex> create_movie(%{field: value})
+      {:ok, %Movie{}}
+
+      iex> create_movie(%{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def create_movie(attrs) do
+    genres = genres_from_attrs(attrs)
+
+    %Movie{}
+    |> Movie.changeset(attrs, genres)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a movie.
+
+  ## Examples
+
+      iex> update_movie(movie, %{field: new_value})
+      {:ok, %Movie{}}
+
+      iex> update_movie(movie, %{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def update_movie(%Movie{} = movie, attrs) do
+    genres = genres_from_attrs(attrs)
+
+    movie
+    |> Movie.changeset(attrs, genres)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a movie.
+
+  ## Examples
+
+      iex> delete_movie(movie)
+      {:ok, %Movie{}}
+
+      iex> delete_movie(movie)
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def delete_movie(%Movie{} = movie) do
+    Repo.delete(movie)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking movie changes.
+
+  ## Examples
+
+      iex> change_movie(movie)
+      %Ecto.Changeset{data: %Movie{}}
+
+  """
+  def change_movie(%Movie{} = movie, attrs \\ %{}) do
+    Movie.changeset(movie, attrs)
+  end
+
+  def get_genre_options do
+    query =
+      from c in Genre,
+        order_by: [desc: :name],
+        select: {c.name, c.id}
+
+    Repo.all(query)
+  end
+
+  def list_genres_by_ids(ids) when is_list(ids) do
+    case Enum.reject(ids, &(&1 in ["", nil])) do
+      [] -> []
+      clean_ids -> from(g in Genre, where: g.id in ^clean_ids) |> Repo.all()
+    end
+  end
+
+  def list_genres_by_ids(_), do: []
+
+  defp genres_from_attrs(attrs) do
+    case Map.get(attrs, "genre_ids") || Map.get(attrs, :genre_ids) do
+      nil -> nil
+      ids -> list_genres_by_ids(ids)
+    end
+  end
 end

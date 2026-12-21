@@ -60,6 +60,11 @@ defmodule CinepulseWeb.Router do
         live "/genres/new", GenreLive.Form, :new
         live "/genres/:id", GenreLive.Show, :show
         live "/genres/:id/edit", GenreLive.Form, :edit
+
+        live "/movies", MovieLive.Index, :index
+        live "/movies/new", MovieLive.Form, :new
+        live "/movies/:id", MovieLive.Show, :show
+        live "/movies/:id/edit", MovieLive.Form, :edit
       end
     end
 

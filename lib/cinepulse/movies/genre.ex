@@ -9,6 +9,10 @@ defmodule Cinepulse.Movies.Genre do
     field :name, :string
     field :slug, :string
 
+    many_to_many :movies, Cinepulse.Movies.Movie,
+      join_through: "movie_genres",
+      on_replace: :delete
+
     timestamps(type: :utc_datetime)
   end
 
