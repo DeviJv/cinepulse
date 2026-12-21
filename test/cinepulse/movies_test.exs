@@ -214,4 +214,66 @@ defmodule Cinepulse.MoviesTest do
       assert Movies.get_movie!(movie.id).genres == []
     end
   end
+
+  describe "artists" do
+    alias Cinepulse.Movies.Artist
+
+    import Cinepulse.MoviesFixtures
+
+    @invalid_attrs %{name: nil, slug: nil, bio: nil, avatar_url: nil, birth_date: nil}
+
+    test "list_artists/0 returns all artists" do
+      artist = artist_fixture()
+      assert Movies.list_artists() == [artist]
+    end
+
+    test "get_artist!/1 returns the artist with given id" do
+      artist = artist_fixture()
+      assert Movies.get_artist!(artist.id) == artist
+    end
+
+    test "create_artist/1 with valid data creates a artist" do
+      valid_attrs = %{name: "some name", slug: "some slug", bio: "some bio", avatar_url: "some avatar_url", birth_date: ~D[2026-12-20]}
+
+      assert {:ok, %Artist{} = artist} = Movies.create_artist(valid_attrs)
+      assert artist.name == "some name"
+      assert artist.slug == "some slug"
+      assert artist.bio == "some bio"
+      assert artist.avatar_url == "some avatar_url"
+      assert artist.birth_date == ~D[2026-12-20]
+    end
+
+    test "create_artist/1 with invalid data returns error changeset" do
+      assert {:error, %Ecto.Changeset{}} = Movies.create_artist(@invalid_attrs)
+    end
+
+    test "update_artist/2 with valid data updates the artist" do
+      artist = artist_fixture()
+      update_attrs = %{name: "some updated name", slug: "some updated slug", bio: "some updated bio", avatar_url: "some updated avatar_url", birth_date: ~D[2026-12-21]}
+
+      assert {:ok, %Artist{} = artist} = Movies.update_artist(artist, update_attrs)
+      assert artist.name == "some updated name"
+      assert artist.slug == "some updated slug"
+      assert artist.bio == "some updated bio"
+      assert artist.avatar_url == "some updated avatar_url"
+      assert artist.birth_date == ~D[2026-12-21]
+    end
+
+    test "update_artist/2 with invalid data returns error changeset" do
+      artist = artist_fixture()
+      assert {:error, %Ecto.Changeset{}} = Movies.update_artist(artist, @invalid_attrs)
+      assert artist == Movies.get_artist!(artist.id)
+    end
+
+    test "delete_artist/1 deletes the artist" do
+      artist = artist_fixture()
+      assert {:ok, %Artist{}} = Movies.delete_artist(artist)
+      assert_raise Ecto.NoResultsError, fn -> Movies.get_artist!(artist.id) end
+    end
+
+    test "change_artist/1 returns a artist changeset" do
+      artist = artist_fixture()
+      assert %Ecto.Changeset{} = Movies.change_artist(artist)
+    end
+  end
 end
