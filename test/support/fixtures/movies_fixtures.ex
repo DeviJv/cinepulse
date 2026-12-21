@@ -53,4 +53,28 @@ defmodule Cinepulse.MoviesFixtures do
 
     Cinepulse.Repo.preload(movie, :genres)
   end
+
+  @doc """
+  Generate a unique artist slug.
+  """
+  def unique_artist_slug, do: "some-slug#{System.unique_integer([:positive])}"
+
+  @doc """
+  Generate a artist.
+  """
+  def artist_fixture(attrs \\ %{}) do
+    {:ok, artist} =
+      attrs
+      |> Enum.into(%{
+        avatar_url:
+          "https://c4.wallpaperflare.com/wallpaper/482/418/496/portrait-art-robert-downey-jr-wallpaper-preview.jpg",
+        bio: "some bio",
+        birth_date: ~D[2001-12-20],
+        name: "some name",
+        slug: unique_artist_slug()
+      })
+      |> Cinepulse.Movies.create_artist()
+
+    artist
+  end
 end
