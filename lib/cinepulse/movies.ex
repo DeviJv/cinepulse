@@ -324,4 +324,113 @@ defmodule Cinepulse.Movies do
   def change_artist(%Artist{} = artist, attrs \\ %{}) do
     Artist.changeset(artist, attrs)
   end
+
+  alias Cinepulse.Movies.MovieCredit
+
+  @doc """
+  Returns the list of movie_credits.
+
+  ## Examples
+
+      iex> list_movie_credits()
+      [%MovieCredit{}, ...]
+
+  """
+  def list_movie_credits(movie_id) do
+    MovieCredit
+    |> where([mc], mc.movie_id == ^movie_id)
+    |> order_by(asc: :billing_order)
+    |> Repo.all()
+    |> Repo.preload([:artist])
+  end
+
+  def get_artist_options do
+    query =
+      from c in Artist,
+        order_by: [asc: :name],
+        select: {c.name, c.id}
+
+    Repo.all(query)
+  end
+
+  @doc """
+  Gets a single movie_credit.
+
+  Raises `Ecto.NoResultsError` if the Movie credit does not exist.
+
+  ## Examples
+
+      iex> get_movie_credit!(123)
+      %MovieCredit{}
+
+      iex> get_movie_credit!(456)
+      ** (Ecto.NoResultsError)
+
+  """
+  def get_movie_credit!(id), do: Repo.get!(MovieCredit, id)
+
+  @doc """
+  Creates a movie_credit.
+
+  ## Examples
+
+      iex> create_movie_credit(%{field: value})
+      {:ok, %MovieCredit{}}
+
+      iex> create_movie_credit(%{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def create_movie_credit(attrs) do
+    %MovieCredit{}
+    |> MovieCredit.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a movie_credit.
+
+  ## Examples
+
+      iex> update_movie_credit(movie_credit, %{field: new_value})
+      {:ok, %MovieCredit{}}
+
+      iex> update_movie_credit(movie_credit, %{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def update_movie_credit(%MovieCredit{} = movie_credit, attrs) do
+    movie_credit
+    |> MovieCredit.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a movie_credit.
+
+  ## Examples
+
+      iex> delete_movie_credit(movie_credit)
+      {:ok, %MovieCredit{}}
+
+      iex> delete_movie_credit(movie_credit)
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def delete_movie_credit(%MovieCredit{} = movie_credit) do
+    Repo.delete(movie_credit)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking movie_credit changes.
+
+  ## Examples
+
+      iex> change_movie_credit(movie_credit)
+      %Ecto.Changeset{data: %MovieCredit{}}
+
+  """
+  def change_movie_credit(%MovieCredit{} = movie_credit, attrs \\ %{}) do
+    MovieCredit.changeset(movie_credit, attrs)
+  end
 end
