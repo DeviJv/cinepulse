@@ -128,6 +128,49 @@ defmodule CinepulseWeb.Admin.MovieLiveTest do
       assert html =~ "Movie created successfully"
       assert html =~ "+1"
     end
+
+    test "saves new movie with bulk movie credits", %{conn: conn} do
+      director = artist_fixture(%{name: "Denis Villeneuve", slug: "denis-villeneuve"})
+      actor = artist_fixture(%{name: "Zendaya", slug: "zendaya"})
+
+      {:ok, form_live, _html} = live(conn, ~p"/admin/movies/new")
+
+      form_live
+      |> render_change("validate", %{"movie" => %{"credits_sort" => ["new"]}})
+
+      form_live
+      |> render_change("validate", %{"movie" => %{"credits_sort" => ["0", "new"]}})
+
+      attrs =
+        @create_attrs
+        |> Map.put(:movie_credits, %{
+          "0" => %{
+            "artist_id" => director.id,
+            "role" => "director",
+            "billing_order" => "0"
+          },
+          "1" => %{
+            "artist_id" => actor.id,
+            "role" => "actor",
+            "character_name" => "Chani",
+            "billing_order" => "1"
+          }
+        })
+
+      assert {:ok, index_live, _html} =
+               form_live
+               |> form("#movie-form", movie: attrs)
+               |> render_submit()
+               |> follow_redirect(conn, ~p"/admin/movies")
+
+      assert render(index_live) =~ "Movie created successfully"
+
+      movie = Cinepulse.Movies.list_movies() |> Enum.find(&(&1.slug == "some-slug"))
+      {:ok, _show_live, show_html} = live(conn, ~p"/admin/movies/#{movie}")
+      assert show_html =~ "Denis Villeneuve"
+      assert show_html =~ "Zendaya"
+      assert show_html =~ "Chani"
+    end
   end
 
   describe "Show" do

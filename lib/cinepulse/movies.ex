@@ -4,6 +4,7 @@ defmodule Cinepulse.Movies do
   """
 
   import Ecto.Query, warn: false
+  alias Cinepulse.Movies.MovieCredit
   alias Cinepulse.Repo
 
   alias Cinepulse.Movies.Genre
@@ -133,7 +134,15 @@ defmodule Cinepulse.Movies do
       ** (Ecto.NoResultsError)
 
   """
-  def get_movie!(id), do: Repo.get!(Movie, id) |> Repo.preload(:genres)
+  def get_movie!(id),
+    do:
+      Movie
+      |> Repo.get!(id)
+      |> Repo.preload([
+        :genres,
+        movie_credits:
+          from(mc in MovieCredit, order_by: [asc: mc.billing_order], preload: [:artist])
+      ])
 
   @doc """
   Creates a movie.

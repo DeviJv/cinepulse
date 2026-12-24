@@ -40,6 +40,67 @@ defmodule CinepulseWeb.Admin.MovieLive.Form do
             </label>
           </div>
         </div>
+        <div class="space-y-3 mb-6">
+          <div class="flex items-center justify-between">
+            <span class="label text-sm font-semibold">Cast &amp; Crew</span>
+            <label class="btn btn-sm btn-outline cursor-pointer">
+              <input type="checkbox" name="movie[credits_sort][]" value="new" class="hidden" />
+              <.icon name="hero-plus" class="size-4" /> Add Cast / Crew
+            </label>
+          </div>
+
+          <input type="hidden" name="movie[credits_drop][]" value="" />
+
+          <div class="space-y-3">
+            <.inputs_for :let={fc} field={@form[:movie_credits]}>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end rounded-xl border border-base-300 bg-base-200/40 p-4">
+                <input type="hidden" name="movie[credits_sort][]" value={fc.index} />
+
+                <div class="md:col-span-4">
+                  <.input
+                    field={fc[:artist_id]}
+                    type="select"
+                    label="Artist"
+                    options={@artist_options}
+                    prompt="Select artist..."
+                  />
+                </div>
+
+                <div class="md:col-span-2">
+                  <.input
+                    field={fc[:role]}
+                    type="select"
+                    label="Role"
+                    options={@role_options}
+                  />
+                </div>
+
+                <div class="md:col-span-3">
+                  <.input
+                    field={fc[:character_name]}
+                    type="text"
+                    label="Character name"
+                    placeholder="Optional for crew"
+                  />
+                </div>
+
+                <div class="md:col-span-3 flex gap-2 items-end">
+                  <div class="flex-1 min-w-16">
+                    <.input field={fc[:billing_order]} type="number" label="Order" />
+                  </div>
+                  <label class="mb-2 btn btn-sm btn-ghost text-error cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="movie[credits_drop][]"
+                      value={fc.index}
+                      class="hidden"
+                    /> Remove
+                  </label>
+                </div>
+              </div>
+            </.inputs_for>
+          </div>
+        </div>
         <footer>
           <.button phx-disable-with="Saving..." variant="primary">Save Movie</.button>
           <.button navigate={return_path(@return_to, @movie)}>Cancel</.button>
@@ -54,6 +115,12 @@ defmodule CinepulseWeb.Admin.MovieLive.Form do
     {:ok,
      socket
      |> assign(:return_to, return_to(params["return_to"]))
+     |> assign(:artist_options, Movies.get_artist_options())
+     |> assign(:role_options, [
+       {"Actor", :actor},
+       {"Director", :director},
+       {"Writer", :writer}
+     ])
      |> apply_action(socket.assigns.live_action, params)}
   end
 
@@ -73,7 +140,7 @@ defmodule CinepulseWeb.Admin.MovieLive.Form do
   end
 
   defp apply_action(socket, :new, _params) do
-    movie = %Movie{genres: []}
+    movie = %Movie{genres: [], movie_credits: []}
 
     socket
     |> assign(:page_title, "New Movie")
