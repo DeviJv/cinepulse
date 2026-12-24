@@ -141,7 +141,7 @@ defmodule CinepulseWeb.Admin.MovieLive.Form do
   defp slug_edited?(_params, _genre_params, current), do: current
 
   defp maybe_autofil_slug(movie_params, :new, false) do
-    Map.put(movie_params, "slug", Movie.slugify(movie_params["title"] || ""))
+    Map.put(movie_params, "slug", Cinepulse.ChangesetHelper.slugify(movie_params["title"] || ""))
   end
 
   defp maybe_autofil_slug(movie_params, _live_action, _slug_edited?), do: movie_params

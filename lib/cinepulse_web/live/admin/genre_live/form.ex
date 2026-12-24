@@ -107,7 +107,7 @@ defmodule CinepulseWeb.Admin.GenreLive.Form do
   defp slug_edited?(_params, _genre_params, current), do: current
 
   defp maybe_autofil_slug(genre_params, :new, false) do
-    Map.put(genre_params, "slug", Genre.slugify(genre_params["name"] || ""))
+    Map.put(genre_params, "slug", Cinepulse.ChangesetHelper.slugify(genre_params["name"] || ""))
   end
 
   defp maybe_autofil_slug(genre_params, _live_action, _slug_edited?), do: genre_params
