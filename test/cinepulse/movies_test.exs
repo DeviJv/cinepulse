@@ -297,4 +297,93 @@ defmodule Cinepulse.MoviesTest do
       assert %Ecto.Changeset{} = Movies.change_artist(artist)
     end
   end
+
+  describe "movie_credits" do
+    alias Cinepulse.Movies.MovieCredit
+
+    import Cinepulse.MoviesFixtures
+
+    @invalid_attrs %{role: nil, character_name: nil, billing_order: nil}
+
+    test "list_movie_credits/0 returns all movie_credits" do
+      movie_credit = movie_credit_fixture()
+
+      assert Movies.list_movie_credits(movie_credit.movie_id) == [
+               Cinepulse.Repo.preload(movie_credit, :artist)
+             ]
+    end
+
+    test "get_movie_credit!/1 returns the movie_credit with given id" do
+      movie_credit = movie_credit_fixture()
+
+      assert Movies.get_movie_credit!(movie_credit.id) == movie_credit
+    end
+
+    test "create_movie_credit/1 with valid data creates a movie_credit" do
+      movie_id = movie_fixture().id
+      artist_id = artist_fixture().id
+
+      valid_attrs = %{
+        role: :director,
+        character_name: "some character_name",
+        billing_order: 42,
+        movie_id: movie_id,
+        artist_id: artist_id
+      }
+
+      assert {:ok, %MovieCredit{} = movie_credit} = Movies.create_movie_credit(valid_attrs)
+      assert movie_credit.role == :director
+      assert movie_credit.character_name == "some character_name"
+      assert movie_credit.billing_order == 42
+      assert movie_credit.movie_id == movie_id
+      assert movie_credit.artist_id == artist_id
+    end
+
+    test "create_movie_credit/1 with invalid data returns error changeset" do
+      assert {:error, %Ecto.Changeset{}} = Movies.create_movie_credit(@invalid_attrs)
+    end
+
+    test "update_movie_credit/2 with valid data updates the movie_credit" do
+      movie_credit = movie_credit_fixture()
+      movie_id = movie_fixture().id
+      artist_id = artist_fixture().id
+
+      update_attrs = %{
+        role: :writer,
+        character_name: "some updated character_name",
+        billing_order: 43,
+        movie_id: movie_id,
+        artist_id: artist_id
+      }
+
+      assert {:ok, %MovieCredit{} = movie_credit} =
+               Movies.update_movie_credit(movie_credit, update_attrs)
+
+      assert movie_credit.role == :writer
+      assert movie_credit.character_name == "some updated character_name"
+      assert movie_credit.billing_order == 43
+      assert movie_credit.movie_id == movie_id
+      assert movie_credit.artist_id == artist_id
+    end
+
+    test "update_movie_credit/2 with invalid data returns error changeset" do
+      movie_credit = movie_credit_fixture()
+
+      assert {:error, %Ecto.Changeset{}} =
+               Movies.update_movie_credit(movie_credit, @invalid_attrs)
+
+      assert movie_credit == Movies.get_movie_credit!(movie_credit.id)
+    end
+
+    test "delete_movie_credit/1 deletes the movie_credit" do
+      movie_credit = movie_credit_fixture()
+      assert {:ok, %MovieCredit{}} = Movies.delete_movie_credit(movie_credit)
+      assert_raise Ecto.NoResultsError, fn -> Movies.get_movie_credit!(movie_credit.id) end
+    end
+
+    test "change_movie_credit/1 returns a movie_credit changeset" do
+      movie_credit = movie_credit_fixture()
+      assert %Ecto.Changeset{} = Movies.change_movie_credit(movie_credit)
+    end
+  end
 end

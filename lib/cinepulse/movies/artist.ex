@@ -11,7 +11,7 @@ defmodule Cinepulse.Movies.Artist do
     field :bio, :string
     field :avatar_url, :string
     field :birth_date, :date
-
+    has_many :movie_credits, Cinepulse.Movies.MovieCredit
     timestamps(type: :utc_datetime)
   end
 

@@ -191,5 +191,34 @@ defmodule CinepulseWeb.Admin.MovieLiveTest do
 
       refute html =~ "+1"
     end
+
+    test "adds and removes movie credit on show", %{conn: conn, movie: movie} do
+      artist = artist_fixture(%{name: "Cillian Murphy", slug: "cillian-murphy"})
+      {:ok, show_live, _html} = live(conn, ~p"/admin/movies/#{movie}")
+
+      html =
+        show_live
+        |> form("#movie-credit-form",
+          movie_credit: %{
+            artist_id: artist.id,
+            role: :actor,
+            character_name: "J. Robert Oppenheimer",
+            billing_order: 1
+          }
+        )
+        |> render_submit()
+
+      assert html =~ "Credit added successfully"
+      assert html =~ "Cillian Murphy"
+      assert html =~ "J. Robert Oppenheimer"
+
+      html =
+        show_live
+        |> element("#movie-credits button", "Remove")
+        |> render_click()
+
+      assert html =~ "Credit Removed!"
+      refute html =~ "J. Robert Oppenheimer"
+    end
   end
 end

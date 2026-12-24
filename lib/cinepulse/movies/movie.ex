@@ -18,6 +18,7 @@ defmodule Cinepulse.Movies.Movie do
       join_through: "movie_genres",
       on_replace: :delete
 
+    has_many :movie_credits, Cinepulse.Movies.MovieCredit
     timestamps(type: :utc_datetime)
   end
 

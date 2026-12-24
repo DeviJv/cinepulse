@@ -77,4 +77,22 @@ defmodule Cinepulse.MoviesFixtures do
 
     artist
   end
+
+  @doc """
+  Generate a movie_credit.
+  """
+  def movie_credit_fixture(attrs \\ %{}) do
+    {:ok, movie_credit} =
+      attrs
+      |> Enum.into(%{
+        billing_order: 42,
+        character_name: "some character_name",
+        role: :director,
+        movie_id: movie_fixture().id,
+        artist_id: artist_fixture().id
+      })
+      |> Cinepulse.Movies.create_movie_credit()
+
+    movie_credit
+  end
 end
