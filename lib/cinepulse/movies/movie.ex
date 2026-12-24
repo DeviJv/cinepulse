@@ -2,6 +2,7 @@ defmodule Cinepulse.Movies.Movie do
   use Ecto.Schema
   import Ecto.Changeset
 
+  import Cinepulse.ChangesetHelper
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "movies" do
@@ -32,8 +33,8 @@ defmodule Cinepulse.Movies.Movie do
       :poster_url,
       :cover
     ])
-    |> normalize_fields()
-    |> maybe_generate_slug()
+    |> normalize_fields(:title)
+    |> maybe_generate_slug(:title)
     |> validate_required([
       :title,
       :slug,
@@ -57,40 +58,4 @@ defmodule Cinepulse.Movies.Movie do
 
   defp maybe_put_genre(changeset, _genres),
     do: changeset
-
-  defp normalize_fields(changeset) do
-    changeset
-    |> update_change(:title, fn
-      title when is_binary(title) -> String.trim(title)
-      other -> other
-    end)
-    |> update_change(:slug, fn
-      slug when is_binary(slug) ->
-        slug |> String.trim() |> String.downcase()
-
-      other ->
-        other
-    end)
-  end
-
-  defp maybe_generate_slug(changeset) do
-    case {get_field(changeset, :slug), get_change(changeset, :title)} do
-      {slug, title} when slug in [nil, ""] and is_binary(title) ->
-        generated =
-          title
-          |> slugify()
-
-        put_change(changeset, :slug, generated)
-
-      _ ->
-        changeset
-    end
-  end
-
-  def slugify(title) when is_binary(title) do
-    title
-    |> String.downcase()
-    |> String.replace(~r/[^a-z0-9]+/u, "-")
-    |> String.trim("-")
-  end
 end

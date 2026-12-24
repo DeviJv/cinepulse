@@ -116,7 +116,7 @@ defmodule CinepulseWeb.Admin.ArtistLive.Form do
   defp slug_edited?(_params, _artist_params, current), do: current
 
   defp maybe_autofil_slug(artist_params, :new, false) do
-    Map.put(artist_params, "slug", Artist.slugify(artist_params["name"] || ""))
+    Map.put(artist_params, "slug", Cinepulse.ChangesetHelper.slugify(artist_params["name"] || ""))
   end
 
   defp maybe_autofil_slug(artist_params, _live_action, _slug_edited?), do: artist_params
