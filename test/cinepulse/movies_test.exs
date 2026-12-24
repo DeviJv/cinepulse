@@ -104,7 +104,7 @@ defmodule Cinepulse.MoviesTest do
 
     test "get_movie!/1 returns the movie with given id" do
       movie = movie_fixture()
-      assert Movies.get_movie!(movie.id) == movie
+      assert Movies.get_movie!(movie.id) == Cinepulse.Repo.preload(movie, movie_credits: :artist)
     end
 
     test "create_movie/1 with valid data creates a movie" do
@@ -158,7 +158,7 @@ defmodule Cinepulse.MoviesTest do
     test "update_movie/2 with invalid data returns error changeset" do
       movie = movie_fixture()
       assert {:error, %Ecto.Changeset{}} = Movies.update_movie(movie, @invalid_attrs)
-      assert movie == Movies.get_movie!(movie.id)
+      assert Cinepulse.Repo.preload(movie, movie_credits: :artist) == Movies.get_movie!(movie.id)
     end
 
     test "delete_movie/1 deletes the movie" do
@@ -212,6 +212,58 @@ defmodule Cinepulse.MoviesTest do
 
       assert {:ok, %Movie{}} = Movies.update_movie(movie, %{genre_ids: []})
       assert Movies.get_movie!(movie.id).genres == []
+    end
+
+    test "create_movie/1 and update_movie/2 with nested movie_credits" do
+      director = artist_fixture(%{name: "Christopher Nolan", slug: "christopher-nolan"})
+      actor = artist_fixture(%{name: "Cillian Murphy", slug: "cillian-murphy"})
+
+      valid_attrs = %{
+        title: "Oppenheimer",
+        cover: "some cover",
+        slug: "oppenheimer",
+        synopsis: "Atomic bomb drama",
+        release_year: 2023,
+        duration_minutes: 180,
+        poster_url: "https://example.com/oppenheimer.jpg",
+        movie_credits: %{
+          "0" => %{
+            "artist_id" => director.id,
+            "role" => "director",
+            "billing_order" => "0"
+          },
+          "1" => %{
+            "artist_id" => actor.id,
+            "role" => "actor",
+            "character_name" => "J. Robert Oppenheimer",
+            "billing_order" => "1"
+          }
+        }
+      }
+
+      assert {:ok, %Movie{} = movie} = Movies.create_movie(valid_attrs)
+      loaded = Movies.get_movie!(movie.id)
+      assert length(loaded.movie_credits) == 2
+      assert Enum.map(loaded.movie_credits, & &1.artist_id) == [director.id, actor.id]
+
+      assert {:ok, %Movie{}} =
+               Movies.update_movie(loaded, %{
+                 "credits_drop" => ["0"],
+                 "credits_sort" => ["1"],
+                 "movie_credits" => %{
+                   "1" => %{
+                     "id" => Enum.at(loaded.movie_credits, 1).id,
+                     "artist_id" => actor.id,
+                     "role" => "actor",
+                     "character_name" => "J. Robert Oppenheimer",
+                     "billing_order" => "1"
+                   }
+                 }
+               })
+
+      reloaded = Movies.get_movie!(movie.id)
+      assert length(reloaded.movie_credits) == 1
+      assert hd(reloaded.movie_credits).artist_id == actor.id
     end
   end
 

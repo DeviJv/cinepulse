@@ -1,5 +1,6 @@
 defmodule Cinepulse.Movies.Movie do
   use Ecto.Schema
+  alias Cinepulse.Movies.MovieCredit
   import Ecto.Changeset
 
   import Cinepulse.ChangesetHelper
@@ -18,7 +19,7 @@ defmodule Cinepulse.Movies.Movie do
       join_through: "movie_genres",
       on_replace: :delete
 
-    has_many :movie_credits, Cinepulse.Movies.MovieCredit
+    has_many :movie_credits, Cinepulse.Movies.MovieCredit, on_replace: :delete
     timestamps(type: :utc_datetime)
   end
 
@@ -51,6 +52,11 @@ defmodule Cinepulse.Movies.Movie do
     |> validate_number(:release_year, greater_than: 1887)
     |> validate_number(:duration_minutes, greater_than: 0)
     |> unique_constraint(:slug)
+    |> cast_assoc(:movie_credits,
+      with: &MovieCredit.nested_changeset/2,
+      sort_param: :credits_sort,
+      drop_param: :credits_drop
+    )
     |> maybe_put_genre(genres)
   end
 

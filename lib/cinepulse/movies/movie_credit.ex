@@ -19,8 +19,24 @@ defmodule Cinepulse.Movies.MovieCredit do
     |> cast(attrs, [:role, :character_name, :billing_order, :movie_id, :artist_id])
     |> validate_required([:role, :billing_order, :movie_id, :artist_id])
     |> assoc_constraint(:movie)
+    |> common_validations()
+  end
+
+  @doc false
+  def nested_changeset(changeset, attrs) do
+    changeset
+    |> cast(attrs, [:role, :character_name, :billing_order, :artist_id])
+    |> validate_required([:role, :billing_order, :artist_id])
+    |> common_validations()
+  end
+
+  defp common_validations(changeset) do
+    changeset
     |> assoc_constraint(:artist)
-    |> unique_constraint([:movie_id, :artist_id, :role])
+    |> unique_constraint(:artist_id,
+      name: :movie_credits_movie_id_artist_id_role_index,
+      message: "already has this role in this movie"
+    )
     |> validate_number(:billing_order, greater_than_or_equal_to: 0)
   end
 end
